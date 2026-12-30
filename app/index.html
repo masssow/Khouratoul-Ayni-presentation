@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Remplacé par la valeur de --base-href au moment du build. -->
+  <base href="/Khouratoul-Ayni-presentation/app/">
+  <meta charset="UTF-8">
+  <title>Khouratoul Ayni</title>
+  <meta name="description" content="L'édition numérique de Khouratoul Ayni, de Cheikh Abo Madyana Shouhaïbou Mbacké, traduite du wolofal.">
+  <meta name="theme-color" content="#0D1F1C">
+  <!-- La page de présentation est celle à référencer, pas l'app. -->
+  <meta name="robots" content="noindex">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Khouratoul Ayni">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    html { height: 100%; background: #0D1F1C; }
+    body { margin: 0; min-height: 100%; background: #0D1F1C; }
+    #splash {
+      position: fixed; inset: 0; display: grid; place-content: center;
+      justify-items: center; gap: 20px; background: #0D1F1C; color: #E6C66A;
+      font: 16px/1.4 -apple-system, system-ui, sans-serif; text-align: center;
+    }
+    #splash img { width: 160px; height: 160px; }
+    #install {
+      position: fixed; z-index: 10; left: 12px; right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      max-width: 460px; margin: auto; padding: 16px 56px 16px 18px;
+      border-radius: 16px; border: 1px solid #E6C66A;
+      background: #16332D; color: #fff;
+      font: 15px/1.45 -apple-system, system-ui, sans-serif;
+    }
+    #install[hidden] { display: none; }
+    #install strong { color: #F5DF9B; }
+    #install p { margin: 0; }
+    #install a { color: #F5DF9B; display: inline-block; padding: 8px 0 0; }
+    #install button {
+      position: absolute; top: 4px; right: 4px; width: 44px; height: 44px;
+      border: 0; background: none; color: #fff; font-size: 26px; line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="icons/medallion.png" alt="">
+    <span id="splash-text">Ouverture du livre…</span>
+  </div>
+
+  <!-- Safari sur iPhone ne propose jamais l'installation de lui-même. -->
+  <aside id="install" aria-label="Installer l'application" hidden>
+    <p><strong>Installez l'application</strong> avant de commencer : touchez
+      Partager, puis « Sur l'écran d'accueil ».</p>
+    <a href="../#iphone">Voir les étapes</a>
+    <button type="button" aria-label="Fermer">×</button>
+  </aside>
+
+  <script>
+    (function () {
+      var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var installed = navigator.standalone === true ||
+        matchMedia('(display-mode: standalone)').matches;
+      var box = document.getElementById('install');
+      var closed = false;
+      try { closed = sessionStorage.getItem('install-closed') === '1'; } catch (e) {}
+      if (ios && !installed && !closed) box.hidden = false;
+      box.querySelector('button').addEventListener('click', function () {
+        box.hidden = true;
+        try { sessionStorage.setItem('install-closed', '1'); } catch (e) {}
+      });
+
+      addEventListener('flutter-first-frame', function () {
+        var splash = document.getElementById('splash');
+        if (splash) splash.remove();
+      });
+
+      // Copie l'app dans le téléphone pour la lecture hors ligne. sw.js
+      // n'existe que dans le site assemblé par tool/build_site.mjs.
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
